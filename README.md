@@ -109,16 +109,6 @@ uvicorn backend.main:app --reload
 Homepage: http://127.0.0.1:8000
 API Documentation (Swagger): http://127.0.0.1:8000/docs
 
-## Test Accounts
-
-Buyer
-Username: buyerbaru1
-Password: buyerbaru123
-
-Seller
-Username: testseller
-Password: test123
-
 ## Testing
 pytest
 
