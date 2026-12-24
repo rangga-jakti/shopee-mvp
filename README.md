@@ -1,9 +1,9 @@
-# Shopee MVP – Simple Marketplace Application
+# Shopee MVP - Simple Marketplace Application
 
 Shopee MVP is a **full-stack marketplace MVP** built end-to-end using  
 **FastAPI (Python backend)** and **Vanilla JavaScript (frontend)**.
 
-This project focuses on **clean backend architecture, authentication, and real API–frontend integration**, rather than UI-heavy frameworks.
+This project focuses on **clean backend architecture, authentication, and real API-frontend integration**, rather than UI-heavy frameworks.
 
 ---
 
@@ -23,7 +23,7 @@ This project focuses on **clean backend architecture, authentication, and real A
 
 - JWT Authentication
 - Role-based access (Buyer & Seller)
-- Secure password hashing (Argon2)
+- Secure password hashing (bcrypt)
 
 ### Marketplace
 
@@ -53,7 +53,7 @@ This project focuses on **clean backend architecture, authentication, and real A
 - SQLAlchemy
 - SQLite
 - Pydantic
-- Argon2
+- bcrypt
 - Python-JOSE (JWT)
 
 ### Frontend
@@ -99,6 +99,12 @@ source venv/bin/activate    # macOS / Linux
 ### 3. Install Dependencies
 pip install -r requirements.txt
 
+Set a local JWT secret before running the server:
+
+```powershell
+$env:SECRET_KEY = "replace-with-your-own-local-secret"
+```
+
 ### 4. Initialize Database
 python backend/init_db.py
 
@@ -135,4 +141,4 @@ MIT License
 Mirangga Jakti
 GitHub: https://github.com/rangga-jakti
 
-LinkedIn: https://www.linkedin.com/in/mirangga-jakti-8b0a69334/
+LinkedIn: https://www.linkedin.com/in/mirangga-jakti/
