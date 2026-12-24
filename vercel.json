@@ -1,1 +1,1 @@
-{"rewrites":[{"source":"/(.*)","destination":"/api/index.py"}],"functions":{"api/index.py":{"includeFiles":"frontend/**"}}}
+{"functions":{"api/index.py":{"includeFiles":"frontend/**"},"main.py":{"includeFiles":"frontend/**"}}}
