@@ -1,144 +1,73 @@
 # Shopee MVP - Simple Marketplace Application
 
-Shopee MVP is a **full-stack marketplace MVP** built end-to-end using  
-**FastAPI (Python backend)** and **Vanilla JavaScript (frontend)**.
+Full-stack marketplace demo built with **FastAPI** and **Vanilla JavaScript**.
 
-This project focuses on **clean backend architecture, authentication, and real API-frontend integration**, rather than UI-heavy frameworks.
+Live demo: https://shopee-mvp-six.vercel.app/
 
----
-
-## Project Goals
-
-- Build a real, working marketplace MVP
-- Practice backend system design with FastAPI
-- Implement JWT-based authentication & authorization
-- Apply clean separation of concerns (models, routes, schemas)
-- Deliver a **portfolio-grade backend-focused project**
-
----
+This is a portfolio demo, not a real shop. Seeded products are labelled
+"Demo" and say they are not for sale, and payment is simulated, no real
+money moves.
 
 ## Features
 
-### Authentication & Users
-
-- JWT Authentication
-- Role-based access (Buyer & Seller)
-- Secure password hashing (bcrypt)
-
-### Marketplace
-
-- Product listing & filtering
-- Product detail page
-- Seller dashboard (CRUD products)
-- Shopping cart system
-- Order creation & order history
-- Payment simulation flow
-
----
-
-### Technical Highlights
-
-- RESTful API design
-- SQLite database with relationships
-- Clean project structure
-- Automated tests
-- Vanilla JavaScript frontend (Fetch API)
-
----
+- JWT authentication with buyer and seller roles, bcrypt password hashing
+- Product listing with search, category filter, and sorting
+- Seller dashboard with product CRUD
+- Shopping cart with cumulative stock checks
+- Orders priced on the server from the database, never from the client
+- Simulated payment flow and order history
+- Honest demo catalogue seeded idempotently on startup
 
 ## Tech Stack
 
-### Backend
-- FastAPI
-- SQLAlchemy
-- SQLite
-- Pydantic
-- bcrypt
-- Python-JOSE (JWT)
+- Backend: FastAPI, SQLAlchemy, Pydantic, python-jose, bcrypt
+- Database: PostgreSQL via `DATABASE_URL` in production, SQLite locally
+- Frontend: HTML5, CSS3, Vanilla JavaScript (Fetch API)
 
-### Frontend
+## Database
 
-- HTML5
-- CSS3
-- Vanilla JavaScript
+Set `DATABASE_URL` to a managed PostgreSQL connection string (for example a
+free Neon database added from the Vercel dashboard) and data persists across
+deploys. `postgres://` and `postgresql://` URLs are normalized automatically.
 
----
+Without `DATABASE_URL`, the app falls back to SQLite. On Vercel that file
+lives in `/tmp`, so data resets when the serverless instance recycles. The
+`/health` endpoint reports `persistent_database` honestly.
+
+Demo products seed on startup unless `SEED_DEMO_PRODUCTS=0`. The demo seller
+account has a random password that is stored nowhere, so nobody can log in
+as it.
+
+## Run Locally
+
+```bash
+pip install -r requirements.txt
+SECRET_KEY=change-me uvicorn backend.main:app --reload
+```
+
+Open http://127.0.0.1:8000. `SECRET_KEY` is required and must come from the
+environment, never from code.
+
+## Tests
+
+```bash
+SECRET_KEY=test-only-secret python -m unittest discover -s tests -v
+```
 
 ## Project Structure
 
-text
+```text
 shopee-mvp/
-├── backend/        # FastAPI backend
-│   ├── models/     # Database models
-│   ├── routes/     # API endpoints
-│   ├── schemas/    # Pydantic schemas
-│   ├── utils/      # Auth & dependencies
-│   └── main.py
-├── frontend/       # HTML, CSS, JS frontend
-├── tests/          # Automated tests
-├── scripts/        # Helper & debug scripts
-├── README.md
-├── LICENSE
-└── requirements.txt
-
----
-
-## Installation & Setup
-
-### 1. Clone the Repository
-
-git clone https://github.com/rangga-jakti/shopee-mvp.git
-cd shopee-mvp
-
-### 2. Create a Virtual Environment
-
-python -m venv venv
-venv\Scripts\activate       # Windows
-source venv/bin/activate    # macOS / Linux
-
-### 3. Install Dependencies
-pip install -r requirements.txt
-
-Set a local JWT secret before running the server:
-
-```powershell
-$env:SECRET_KEY = "replace-with-your-own-local-secret"
+|-- backend/
+|   |-- models/       # Database models
+|   |-- routes/       # API endpoints
+|   |-- schemas/      # Pydantic schemas
+|   |-- utils/        # Auth and dependencies
+|   |-- database.py   # Engine, DATABASE_URL handling, init
+|   |-- seed.py       # Honest demo catalogue
+|   `-- main.py
+|-- frontend/         # HTML, CSS, JS frontend
+|-- tests/
+|-- main.py           # Vercel entrypoint
+`-- api/index.py      # Vercel entrypoint
 ```
-
-### 4. Initialize Database
-python backend/init_db.py
-
-### 5. Run the Server
-uvicorn backend.main:app --reload
-
-### 6. Access the Application
-Homepage: http://127.0.0.1:8000
-API Documentation (Swagger): http://127.0.0.1:8000/docs
-
-## Testing
-pytest
-
-## Future Improvements
-
-- Real payment gateway integration (Midtrans / Xendit)
-- PostgreSQL migration
-- Product image uploads
-- Product search & reviews
-- Deployment (Railway / Render / Docker)
-
-## Notes    
-
-This project was created as a personal learning and portfolio project to practice building a full-stack marketplace application from scratch.
-
-Advanced production features such as real payment gateways, file uploads, and cloud deployment are intentionally left for future iterations.
-
-## LICENSE
-
-MIT License
-
-## Author
-
-Mirangga Jakti
-GitHub: https://github.com/rangga-jakti
-
-LinkedIn: https://www.linkedin.com/in/mirangga-jakti/

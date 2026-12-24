@@ -1,126 +1,141 @@
-// products.js - Product display functions
+// products.js - product listing with search, category, sort, add to cart.
 
-// Load all products
-async function loadProducts(category = null) {
-  console.log("🔄 Loading products...");
+let activeCategory = "";
 
-  const productsGrid = document.getElementById("productsGrid");
-  const loadingSpinner = document.getElementById("loadingSpinner");
-  const noProducts = document.getElementById("noProducts");
-
-  console.log("Elements found:", {
-    productsGrid: !!productsGrid,
-    loadingSpinner: !!loadingSpinner,
-    noProducts: !!noProducts,
-  });
-
-  if (loadingSpinner) loadingSpinner.style.display = "block";
-  if (productsGrid) productsGrid.innerHTML = "";
-  if (noProducts) noProducts.style.display = "none";
-
-  try {
-    let url = `${API_URL}/products/`;
-    if (category) {
-      url += `?category=${category}`;
-    }
-
-    console.log("📡 Fetching from:", url);
-
-    const response = await fetch(url);
-    console.log("📥 Response status:", response.status);
-
-    const products = await response.json();
-    console.log("📦 Products received:", products.length, products);
-
-    if (loadingSpinner) loadingSpinner.style.display = "none";
-
-    if (products.length === 0) {
-      console.log("⚠️ No products found");
-      if (noProducts) noProducts.style.display = "block";
-      return;
-    }
-
-    products.forEach((product) => {
-      console.log("✅ Creating card for:", product.name);
-      const productCard = createProductCard(product);
-      if (productsGrid) productsGrid.appendChild(productCard);
-    });
-
-    console.log("✅ Products loaded successfully!");
-  } catch (error) {
-    console.error("❌ Error loading products:", error);
-    if (loadingSpinner) loadingSpinner.style.display = "none";
-    if (productsGrid) {
-      productsGrid.innerHTML =
-        '<p style="color: red; text-align: center;">Gagal memuat produk. Pastikan server berjalan.</p>';
-    }
-  }
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
-// Create product card element WITH CLICKABLE FUNCTION
-function createProductCard(product) {
-  const card = document.createElement("div");
-  card.className = "product-card";
-
-  // Make card clickable
-  card.style.cursor = "pointer";
-  card.style.transition = "transform 0.3s";
-
-  // Add click event
-  card.addEventListener("click", function (e) {
-    console.log("🖱️ Card clicked! Product ID:", product.id);
-    window.location.href = `/product-detail.html?id=${product.id}`;
-  });
-
-  // Add hover effect
-  card.addEventListener("mouseenter", function () {
-    this.style.transform = "translateY(-5px)";
-  });
-
-  card.addEventListener("mouseleave", function () {
-    this.style.transform = "translateY(0)";
-  });
-
-  const stockStatus = product.stock > 0 ? "in-stock" : "out-of-stock";
-  const stockText = product.stock > 0 ? `Stok: ${product.stock}` : "Stok habis";
-
-  card.innerHTML = `
-        <div class="product-image">
-            ${product.image_url ? `<img src="${product.image_url}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">` : "📦"}
-        </div>
-        <div class="product-info">
-            <span class="product-category">${product.category || "Uncategorized"}</span>
-            <h4 class="product-name">${product.name}</h4>
-            <p class="product-description">${product.description || "Tidak ada deskripsi"}</p>
-            <div class="product-price">Rp ${formatPrice(product.price)}</div>
-            <div class="product-stock ${stockStatus}">${stockText}</div>
-        </div>
-    `;
-
-  return card;
-}
-
-// Format price with thousand separator
 function formatPrice(price) {
   return new Intl.NumberFormat("id-ID").format(price);
 }
 
-// Filter products by category
-function filterProducts() {
-  const categoryFilter = document.getElementById("categoryFilter");
-  const category = categoryFilter ? categoryFilter.value : null;
-  loadProducts(category);
+const CATEGORY_ICONS = {
+  Audio: "🎧",
+  Laptop: "💻",
+  Elektronik: "🔌",
+  Fashion: "👕",
+};
+
+async function loadProducts() {
+  const grid = document.getElementById("productsGrid");
+  const spinner = document.getElementById("loadingSpinner");
+  const empty = document.getElementById("noProducts");
+  const count = document.getElementById("resultCount");
+  const query = document.getElementById("searchInput")?.value.trim() || "";
+  const sort = document.getElementById("sortSelect")?.value || "newest";
+
+  const params = new URLSearchParams({ sort, limit: "60" });
+  if (activeCategory) params.set("category", activeCategory);
+  if (query) params.set("q", query);
+
+  spinner.style.display = "block";
+  empty.style.display = "none";
+  grid.innerHTML = "";
+
+  try {
+    const response = await fetch(`${API_URL}/products/?${params}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const products = await response.json();
+    spinner.style.display = "none";
+    count.textContent = `${products.length} produk ditemukan`;
+    if (products.length === 0) {
+      empty.style.display = "block";
+      return;
+    }
+    products.forEach((product) => grid.appendChild(createProductCard(product)));
+  } catch (error) {
+    spinner.style.display = "none";
+    count.textContent = "";
+    grid.innerHTML =
+      '<p class="load-error">Gagal memuat produk. Coba muat ulang halaman.</p>';
+    console.error("Gagal memuat produk:", error);
+  }
 }
 
-// Initialize products page
-document.addEventListener("DOMContentLoaded", () => {
-  console.log("🚀 DOM loaded, initializing...");
+function createProductCard(product) {
+  const card = document.createElement("article");
+  card.className = "product-card";
 
-  // Load products if we're on index page
-  if (document.getElementById("productsGrid")) {
-    console.log("✅ productsGrid found, loading products...");
-    loadProducts();
-  } else {
-    console.log("❌ productsGrid NOT found");
+  const inStock = product.stock > 0;
+  const icon = CATEGORY_ICONS[product.category] || "📦";
+  const image = product.image_url
+    ? `<img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" loading="lazy">`
+    : `<span class="product-icon" aria-hidden="true">${icon}</span>`;
+
+  card.innerHTML = `
+    <a class="product-link" href="/product-detail.html?id=${product.id}">
+      <div class="product-image">${image}</div>
+      <div class="product-info">
+        <span class="product-category">${escapeHtml(product.category || "Umum")}</span>
+        <h4 class="product-name">${escapeHtml(product.name)}</h4>
+        <p class="product-description">${escapeHtml(product.description || "Tidak ada deskripsi")}</p>
+        <div class="product-price">Rp ${formatPrice(product.price)}</div>
+        <div class="product-stock ${inStock ? "in-stock" : "out-of-stock"}">
+          ${inStock ? `Stok: ${product.stock}` : "Stok habis"}
+        </div>
+      </div>
+    </a>
+    <button type="button" class="btn-primary add-cart" ${inStock ? "" : "disabled"}>
+      ${inStock ? "+ Keranjang" : "Stok habis"}
+    </button>
+  `;
+
+  card.querySelector(".add-cart").addEventListener("click", () =>
+    addToCart(product.id),
+  );
+  return card;
+}
+
+async function addToCart(productId) {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    window.location.href = "/login.html";
+    return;
   }
+  try {
+    const response = await fetch(`${API_URL}/cart/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ product_id: productId, quantity: 1 }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      alert(data.detail || "Gagal menambah ke keranjang");
+      return;
+    }
+    alert("Produk masuk keranjang");
+  } catch (error) {
+    alert("Gagal menambah ke keranjang. Coba lagi.");
+    console.error(error);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (!document.getElementById("productsGrid")) return;
+  loadProducts();
+
+  document.getElementById("searchForm")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    loadProducts();
+  });
+  document.getElementById("sortSelect")?.addEventListener("change", loadProducts);
+  document.querySelectorAll("#categoryChips .chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      document
+        .querySelectorAll("#categoryChips .chip")
+        .forEach((item) => item.classList.remove("active"));
+      chip.classList.add("active");
+      activeCategory = chip.dataset.category || "";
+      loadProducts();
+    });
+  });
 });

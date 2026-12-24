@@ -26,18 +26,19 @@ def add_to_cart(
             detail="Produk tidak ditemukan"
         )
     
-    if product.stock < cart_data.quantity:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Stok tidak cukup. Stok tersedia: {product.stock}"
-        )
-    
     # Check if item already in cart
     existing_item = db.query(CartItem).filter(
         CartItem.user_id == current_user.id,
         CartItem.product_id == cart_data.product_id
     ).first()
-    
+
+    already_in_cart = existing_item.quantity if existing_item else 0
+    if product.stock < already_in_cart + cart_data.quantity:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Stok tidak cukup. Stok tersedia: {product.stock}"
+        )
+
     if existing_item:
         # Update quantity
         existing_item.quantity += cart_data.quantity

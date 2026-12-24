@@ -5,7 +5,9 @@ from datetime import datetime
 class OrderItemCreate(BaseModel):
     product_id: int
     quantity: int
-    price: float
+    # Accepted for backward compatibility and ignored: the server
+    # always prices orders from the database.
+    price: float = 0
 
 class OrderCreate(BaseModel):
     shipping_address: str

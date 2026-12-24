@@ -1,88 +1,128 @@
+import os
+from contextlib import asynccontextmanager
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-import os
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
 
-# IMPORT SEMUA MODELS (penting untuk relationships)
-from backend.models.user import User
-from backend.models.product import Product
-from backend.models.order import Order, OrderItem
-from backend.models.cart import CartItem
-from backend.routes import auth, products, cart, orders
+from backend.database import IS_PERSISTENT, SessionLocal, init_database
+from backend.models.cart import CartItem  # noqa: F401
+from backend.models.order import Order, OrderItem  # noqa: F401
+from backend.models.product import Product  # noqa: F401
+from backend.models.user import User  # noqa: F401
+from backend.routes import auth, cart, orders, products
 
-# Import routes
-from backend.routes import auth, cart, products
+FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
+
+
+@asynccontextmanager
+async def lifespan(app):
+    init_database()
+    yield
+
 
 app = FastAPI(
     title="Shopee MVP API",
     description="Simple Marketplace API",
-    version="1.0.0"
+    version="1.1.0",
+    lifespan=lifespan,
 )
 
-# CORS middleware
+_default_origins = (
+    "https://shopee-mvp-six.vercel.app,"
+    "http://localhost:8000,http://127.0.0.1:8000,"
+    "http://localhost:5500,http://127.0.0.1:5500"
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=[
+        origin.strip()
+        for origin in os.getenv("CORS_ORIGINS", _default_origins).split(",")
+        if origin.strip()
+    ],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Mount static files
-app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
+app.mount(
+    "/static",
+    StaticFiles(directory=str(FRONTEND_DIR / "static")),
+    name="static",
+)
 
-# Include routers
 app.include_router(auth.router)
 app.include_router(products.router)
 app.include_router(cart.router)
 app.include_router(orders.router)
 
+
+def _page(name):
+    return FileResponse(str(FRONTEND_DIR / name))
+
+
 @app.get("/")
 def root():
-    """Serve homepage"""
-    return FileResponse("frontend/index.html")
+    return _page("index.html")
+
 
 @app.get("/index.html")
 def index_page():
-    """Serve index page"""
-    return FileResponse("frontend/index.html")
+    return _page("index.html")
+
 
 @app.get("/login.html")
 def login_page():
-    """Serve login page"""
-    return FileResponse("frontend/login.html")
+    return _page("login.html")
+
 
 @app.get("/register.html")
 def register_page():
-    """Serve register page"""
-    return FileResponse("frontend/register.html")
+    return _page("register.html")
+
 
 @app.get("/seller.html")
 def seller_page():
-    """Serve seller dashboard page"""
-    return FileResponse("frontend/seller.html")
+    return _page("seller.html")
+
 
 @app.get("/product-detail.html")
 def product_detail_page():
-    """Serve product detail page"""
-    return FileResponse("frontend/product-detail.html")
+    return _page("product-detail.html")
+
 
 @app.get("/cart.html")
 def cart_page():
-    """Serve cart page"""
-    return FileResponse("frontend/cart.html")
+    return _page("cart.html")
+
 
 @app.get("/orders.html")
 def orders_page():
-    """Serve orders page"""
-    return FileResponse("frontend/orders.html")
+    return _page("orders.html")
+
 
 @app.get("/payment.html")
 def payment_page():
-    """Serve payment page"""
-    return FileResponse("frontend/payment.html")
+    return _page("payment.html")
+
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy"}
+    db = SessionLocal()
+    try:
+        db.execute(text("SELECT 1"))
+        database = "ok"
+    except Exception:
+        database = "error"
+    finally:
+        db.close()
+    return {
+        "status": "healthy" if database == "ok" else "degraded",
+        "database": database,
+        # Honest signal: False means the SQLite /tmp fallback, whose data
+        # resets when the serverless instance recycles.
+        "persistent_database": IS_PERSISTENT,
+    }
