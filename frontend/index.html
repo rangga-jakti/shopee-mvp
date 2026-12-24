@@ -3,8 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shopee MVP - Marketplace Sederhana</title>
+    <meta
+      name="description"
+      content="Shopee MVP, marketplace demo portofolio dengan FastAPI dan JavaScript. Produk berlabel Demo bukan barang yang dijual."
+    />
+    <title>Shopee MVP - Marketplace Demo</title>
     <link rel="stylesheet" href="static/css/style.css" />
+    <link rel="stylesheet" href="static/css/marketplace.css" />
   </head>
   <body>
     <nav class="navbar">
@@ -14,61 +19,69 @@
         </div>
         <div class="nav-menu" id="navMenu">
           <a href="/">Home</a>
-          <a href="/cart.html" id="cartLink" style="display: none"
-            >🛒 Keranjang</a
-          >
+          <a href="/cart.html" id="cartLink" style="display: none">🛒 Keranjang</a>
+          <a href="/orders.html" id="ordersLink" style="display: none">Pesanan</a>
           <a href="/login.html" id="loginBtn">Login</a>
           <a href="/register.html" id="registerBtn">Register</a>
-          <a href="/seller.html" id="sellerBtn" style="display: none"
-            >Dashboard Seller</a
-          >
+          <a href="/seller.html" id="sellerBtn" style="display: none">Dashboard Seller</a>
           <a href="#" id="logoutBtn" style="display: none">Logout</a>
         </div>
       </div>
     </nav>
 
-    <!-- Hero Section -->
     <section class="hero">
       <div class="container">
-        <h2>Selamat Datang di Shopee MVP</h2>
-        <p>Marketplace sederhana untuk jual-beli produk elektronik</p>
+        <h2>Marketplace demo, alur belanja sungguhan</h2>
+        <p>
+          Daftar, masukkan ke keranjang, lalu checkout dengan pembayaran
+          simulasi. Produk berlabel Demo adalah contoh portofolio, bukan
+          barang yang dijual.
+        </p>
+        <form class="search-bar" id="searchForm">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Cari produk, misalnya headphone"
+            aria-label="Cari produk"
+          />
+          <select id="sortSelect" aria-label="Urutkan produk">
+            <option value="newest">Terbaru</option>
+            <option value="price_asc">Harga terendah</option>
+            <option value="price_desc">Harga tertinggi</option>
+            <option value="name">Nama A sampai Z</option>
+          </select>
+          <button type="submit" class="btn-primary">Cari</button>
+        </form>
       </div>
     </section>
 
-    <!-- Filter Section -->
     <section class="filter-section">
       <div class="container">
-        <div class="filter-group">
-          <label>Filter Kategori:</label>
-          <select id="categoryFilter">
-            <option value="">Semua Kategori</option>
-            <option value="Elektronik">Elektronik</option>
-            <option value="Laptop">Laptop</option>
-            <option value="Audio">Audio</option>
-            <option value="Fashion">Fashion</option>
-          </select>
-          <button onclick="filterProducts()" class="btn-primary">Filter</button>
-          <button onclick="loadProducts()" class="btn-secondary">Reset</button>
+        <div class="category-chips" id="categoryChips" role="group" aria-label="Filter kategori">
+          <button type="button" class="chip active" data-category="">Semua</button>
+          <button type="button" class="chip" data-category="Elektronik">Elektronik</button>
+          <button type="button" class="chip" data-category="Laptop">Laptop</button>
+          <button type="button" class="chip" data-category="Audio">Audio</button>
+          <button type="button" class="chip" data-category="Fashion">Fashion</button>
         </div>
       </div>
     </section>
 
-    <!-- Products Section -->
     <section class="products-section">
       <div class="container">
         <h3>Daftar Produk</h3>
+        <p class="result-count" id="resultCount" aria-live="polite"></p>
         <div id="loadingSpinner" class="loading">Memuat produk...</div>
         <div id="productsGrid" class="products-grid"></div>
         <div id="noProducts" class="no-products" style="display: none">
-          Belum ada produk tersedia
+          Tidak ada produk yang cocok. Coba kata kunci atau kategori lain.
         </div>
       </div>
     </section>
 
-    <!-- Footer -->
     <footer class="footer">
       <div class="container">
-        <p>&copy; 2026 Shopee MVP. Built with FastAPI & Pure JavaScript.</p>
+        <p>&copy; 2026 Shopee MVP. Demo portofolio, pembayaran hanya simulasi.</p>
       </div>
     </footer>
 

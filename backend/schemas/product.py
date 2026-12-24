@@ -38,7 +38,7 @@ class ProductResponse(BaseModel):
     stock: int
     image_url: Optional[str]
     category: Optional[str]
-    seller_id: int
+    seller_id: Optional[int] = None
     created_at: datetime
     
     class Config:
