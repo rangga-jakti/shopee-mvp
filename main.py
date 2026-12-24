@@ -1,1 +1,1 @@
-import os,sys;ROOT=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,ROOT);os.path.exists("/tmp/frontend") or os.symlink(os.path.join(ROOT,"frontend"),"/tmp/frontend");os.chdir("/tmp");from backend.main import app
+import os,sys;ROOT=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,ROOT);os.path.exists("/tmp/frontend") or os.symlink(os.path.join(ROOT,"frontend"),"/tmp/frontend");os.chdir("/tmp");from backend.main import app;from backend.database import Base,engine;Base.metadata.create_all(bind=engine
