@@ -15,13 +15,6 @@ function formatPrice(price) {
   return new Intl.NumberFormat("id-ID").format(price);
 }
 
-const CATEGORY_ICONS = {
-  Audio: "🎧",
-  Laptop: "💻",
-  Elektronik: "🔌",
-  Fashion: "👕",
-};
-
 async function loadProducts() {
   const grid = document.getElementById("productsGrid");
   const spinner = document.getElementById("loadingSpinner");
@@ -63,22 +56,27 @@ function createProductCard(product) {
   card.className = "product-card";
 
   const inStock = product.stock > 0;
-  const icon = CATEGORY_ICONS[product.category] || "📦";
-  const image = product.image_url
+  const demo = isDemoProduct(product);
+  const visual = product.image_url
     ? `<img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" loading="lazy">`
-    : `<span class="product-icon" aria-hidden="true">${icon}</span>`;
+    : productVisual(product);
 
   card.innerHTML = `
     <a class="product-link" href="/product-detail.html?id=${product.id}">
-      <div class="product-image">${image}</div>
+      <div class="product-image">
+        ${visual}
+        ${demo ? '<span class="demo-badge">Demo</span>' : ""}
+      </div>
       <div class="product-info">
-        <span class="product-category">${escapeHtml(product.category || "Umum")}</span>
+        <div class="product-meta">
+          <span class="product-category">${escapeHtml(product.category || "Umum")}</span>
+          <span class="stock-pill ${inStock ? "in-stock" : "out-of-stock"}">
+            ${inStock ? `Stok ${product.stock}` : "Stok habis"}
+          </span>
+        </div>
         <h4 class="product-name">${escapeHtml(product.name)}</h4>
         <p class="product-description">${escapeHtml(product.description || "Tidak ada deskripsi")}</p>
         <div class="product-price">Rp ${formatPrice(product.price)}</div>
-        <div class="product-stock ${inStock ? "in-stock" : "out-of-stock"}">
-          ${inStock ? `Stok: ${product.stock}` : "Stok habis"}
-        </div>
       </div>
     </a>
     <button type="button" class="btn-primary add-cart" ${inStock ? "" : "disabled"}>

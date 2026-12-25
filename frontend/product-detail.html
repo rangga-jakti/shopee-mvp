@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Detail Produk - Shopee MVP</title>
     <link rel="stylesheet" href="static/css/style.css" />
+    <link rel="stylesheet" href="static/css/marketplace.css" />
   </head>
   <body>
     <nav class="navbar">
@@ -14,31 +15,22 @@
         </div>
         <div class="nav-menu" id="navMenu">
           <a href="/">Home</a>
-          <a href="/cart.html" id="cartLink" style="display: none"
-            >🛒 Keranjang</a
-          >
+          <a href="/cart.html" id="cartLink" style="display: none">🛒 Keranjang</a>
           <a href="/login.html" id="loginBtn">Login</a>
           <a href="/register.html" id="registerBtn">Register</a>
-          <a href="/seller.html" id="sellerBtn" style="display: none"
-            >Dashboard Seller</a
-          >
+          <a href="/seller.html" id="sellerBtn" style="display: none">Dashboard Seller</a>
           <a href="#" id="logoutBtn" style="display: none">Logout</a>
         </div>
       </div>
     </nav>
 
-    <!-- Product Detail Section -->
     <section class="product-detail-section">
       <div class="container">
         <div id="loadingSpinner" class="loading">Memuat produk...</div>
 
-        <div
-          id="productDetail"
-          class="product-detail-container"
-          style="display: none"
-        >
+        <div id="productDetail" class="product-detail-container" style="display: none">
           <div class="product-detail-image">
-            <div id="productImage" class="detail-image-placeholder">📦</div>
+            <div id="productImage" class="detail-image-placeholder"></div>
           </div>
 
           <div class="product-detail-info">
@@ -61,9 +53,7 @@
 
             <div class="detail-description">
               <h3>Deskripsi Produk</h3>
-              <p id="productDescription">
-                Deskripsi produk akan muncul di sini...
-              </p>
+              <p id="productDescription">Deskripsi produk akan muncul di sini...</p>
             </div>
 
             <div class="detail-seller-info">
@@ -72,17 +62,10 @@
             </div>
 
             <div class="detail-actions">
-              <button
-                onclick="window.history.back()"
-                class="btn-secondary btn-large"
-              >
+              <button onclick="window.history.back()" class="btn-secondary btn-large">
                 ⬅️ Kembali
               </button>
-              <button
-                onclick="buyProduct()"
-                class="btn-primary btn-large"
-                id="buyBtn"
-              >
+              <button onclick="buyProduct()" class="btn-primary btn-large" id="buyBtn">
                 🛒 Beli Sekarang
               </button>
             </div>
@@ -99,7 +82,6 @@
       </div>
     </section>
 
-    <!-- Related Products Section -->
     <section class="related-products-section">
       <div class="container">
         <h3>Produk Lainnya</h3>
@@ -107,15 +89,15 @@
       </div>
     </section>
 
-    <!-- Footer -->
     <footer class="footer">
       <div class="container">
-        <p>&copy; 2026 Shopee MVP. Built with FastAPI & Pure JavaScript.</p>
+        <p>&copy; 2026 Shopee MVP. Demo portofolio, pembayaran hanya simulasi.</p>
       </div>
     </footer>
 
     <script src="static/js/config.js"></script>
     <script src="static/js/auth.js"></script>
+    <script src="static/js/product-visual.js"></script>
     <script src="static/js/product-detail.js"></script>
   </body>
 </html>
