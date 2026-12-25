@@ -19,6 +19,7 @@ GENERIC_DEMO_DESCRIPTION = (
 DEMO_PRODUCTS = [
     {
         "name": "Demo: Headphone Bluetooth",
+        "image_url": "static/images/products/headphone.jpg",
         "description": (
             "Contoh listing audio untuk demo portofolio: headphone nirkabel "
             "dengan bantalan telinga empuk untuk menemani kerja dan belajar. "
@@ -30,6 +31,7 @@ DEMO_PRODUCTS = [
     },
     {
         "name": "Demo: Speaker Portable",
+        "image_url": "static/images/products/speaker-portable.jpg",
         "description": (
             "Contoh listing audio untuk demo portofolio: speaker kecil yang "
             "mudah dibawa, cocok untuk kamar dan meja kerja. "
@@ -41,6 +43,7 @@ DEMO_PRODUCTS = [
     },
     {
         "name": "Demo: Laptop 14 Inci",
+        "image_url": "static/images/products/laptop-14.jpg",
         "description": (
             "Contoh listing laptop untuk demo portofolio: layar 14 inci "
             "untuk coding, dokumen, dan kelas online sehari hari. "
@@ -52,6 +55,7 @@ DEMO_PRODUCTS = [
     },
     {
         "name": "Demo: Mouse Wireless",
+        "image_url": "static/images/products/mouse-wireless.jpg",
         "description": (
             "Contoh listing elektronik untuk demo portofolio: mouse nirkabel "
             "ringan tanpa kabel yang mengganggu meja. "
@@ -63,6 +67,7 @@ DEMO_PRODUCTS = [
     },
     {
         "name": "Demo: Keyboard Mekanik",
+        "image_url": "static/images/products/keyboard-mekanik.jpg",
         "description": (
             "Contoh listing elektronik untuk demo portofolio: keyboard "
             "mekanik dengan tombol responsif untuk mengetik dan coding. "
@@ -74,6 +79,7 @@ DEMO_PRODUCTS = [
     },
     {
         "name": "Demo: Smartwatch",
+        "image_url": "static/images/products/smartwatch.jpg",
         "description": (
             "Contoh listing elektronik untuk demo portofolio: jam pintar "
             "untuk notifikasi dan pengingat aktivitas harian. "
@@ -85,6 +91,7 @@ DEMO_PRODUCTS = [
     },
     {
         "name": "Demo: Kaos Polos",
+        "image_url": "static/images/products/kaos-polos.jpg",
         "description": (
             "Contoh listing fashion untuk demo portofolio: kaos polos "
             "sederhana yang mudah dipadukan untuk aktivitas harian. "
@@ -96,6 +103,7 @@ DEMO_PRODUCTS = [
     },
     {
         "name": "Demo: Sepatu Lari",
+        "image_url": "static/images/products/sepatu-lari.jpg",
         "description": (
             "Contoh listing fashion untuk demo portofolio: sepatu lari "
             "ringan untuk jalan pagi dan olahraga santai. "
@@ -139,14 +147,18 @@ def seed_demo_products(db):
     for item in DEMO_PRODUCTS:
         product = existing.get(item["name"])
         if product is None:
-            db.add(Product(image_url=None, seller_id=seller.id, **item))
+            db.add(Product(seller_id=seller.id, **item))
             added += 1
             changed = True
-        elif product.description == GENERIC_DEMO_DESCRIPTION:
-            # Upgrade only rows still carrying the old generic text, so a
-            # description edited by hand is never overwritten.
-            product.description = item["description"]
-            changed = True
+        else:
+            if product.description == GENERIC_DEMO_DESCRIPTION:
+                # Upgrade only rows still carrying the old generic text, so a
+                # description edited by hand is never overwritten.
+                product.description = item["description"]
+                changed = True
+            if not product.image_url:
+                product.image_url = item["image_url"]
+                changed = True
     if changed:
         db.commit()
     return added
